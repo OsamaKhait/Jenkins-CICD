@@ -1,0 +1,9 @@
+---
+# Playbook for Jenkins Master (Server)
+- name: Configure Jenkins Master
+  hosts: jenkins_master
+  become: yes
+
+  roles:
+    - java
+    - jenkins-master

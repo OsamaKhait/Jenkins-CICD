@@ -1,0 +1,57 @@
+---
+- name: Create jenkins user
+  user:
+    name: jenkins
+    shell: /bin/bash
+    home: /var/lib/jenkins
+    create_home: yes
+    state: present
+
+- name: Create Jenkins agent directory
+  file:
+    path: /var/lib/jenkins/agent
+    state: directory
+    owner: jenkins
+    group: jenkins
+    mode: '0755'
+
+- name: Create .ssh directory for jenkins user
+  file:
+    path: /var/lib/jenkins/.ssh
+    state: directory
+    owner: jenkins
+    group: jenkins
+    mode: '0700'
+
+- name: Add jenkins user to docker group
+  user:
+    name: jenkins
+    groups: docker
+    append: yes
+
+- name: Download Jenkins agent jar
+  get_url:
+    url: "http://{{ hostvars[groups['jenkins_master'][0]]['ansible_host'] }}:{{ jenkins_http_port }}/jnlpJars/agent.jar"
+    dest: /var/lib/jenkins/agent/agent.jar
+    owner: jenkins
+    group: jenkins
+    mode: '0644'
+  ignore_errors: yes
+
+- name: Create systemd service for Jenkins agent
+  template:
+    src: jenkins-agent.service.j2
+    dest: /etc/systemd/system/jenkins-agent.service
+    mode: '0644'
+
+- name: Display next steps
+  debug:
+    msg: |
+      Jenkins Agent VM is ready!
+      Next steps:
+      1. Go to Jenkins UI -> Manage Jenkins -> Nodes
+      2. Add a new node with name 'agent-1'
+      3. Select 'Launch agent by connecting it to the controller'
+      4. Get the secret key from Jenkins UI
+      5. Update /etc/systemd/system/jenkins-agent.service with the secret
+      6. Run: systemctl daemon-reload && systemctl start jenkins-agent

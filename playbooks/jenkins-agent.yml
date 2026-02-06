@@ -1,0 +1,10 @@
+---
+# Playbook for Jenkins Agent (Slave) with Docker
+- name: Configure Jenkins Agent with Docker
+  hosts: jenkins_agent
+  become: yes
+
+  roles:
+    - java
+    - docker
+    - jenkins-agent

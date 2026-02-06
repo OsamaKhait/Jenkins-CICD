@@ -1,0 +1,58 @@
+#cloud-config
+# Cloud-init configuration for Jenkins Agent
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - openjdk-17-jdk
+  - curl
+  - gnupg
+  - git
+  - ufw
+  - apt-transport-https
+  - ca-certificates
+
+# Create jenkins user
+users:
+  - name: jenkins
+    shell: /bin/bash
+    groups: [sudo, docker]
+    sudo: ['ALL=(ALL) NOPASSWD:ALL']
+
+# Security: Configure firewall
+runcmd:
+  # Firewall rules - only allow SSH and outbound
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow ssh
+  - ufw --force enable
+
+  # Disable root login
+  - sed -i 's/PermitRootLogin yes/PermitRootLogin no/' /etc/ssh/sshd_config
+  - systemctl restart sshd
+
+  # Security: Limit container capabilities
+  - mkdir -p /etc/docker
+  - |
+    cat > /etc/docker/daemon.json << EOF
+    {
+      "no-new-privileges": true,
+      "userns-remap": "default",
+      "log-driver": "json-file",
+      "log-opts": {
+        "max-size": "10m",
+        "max-file": "3"
+      }
+    }
+    EOF
+
+  # Create marker file for Ansible
+  - touch /tmp/cloud-init-complete
+
+write_files:
+  - path: /etc/security/limits.d/jenkins.conf
+    content: |
+      jenkins soft nofile 8192
+      jenkins hard nofile 8192
+    permissions: '0644'

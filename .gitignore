@@ -1,0 +1,19 @@
+# Vagrant
+.vagrant/
+
+# Ansible
+*.retry
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Temp files
+*.tmp
+*.log
+
+# Claude
+.claude/

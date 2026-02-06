@@ -1,0 +1,4 @@
+---
+# Main playbook - deploys everything
+- import_playbook: playbooks/jenkins-master.yml
+- import_playbook: playbooks/jenkins-agent.yml

@@ -1,0 +1,11 @@
+---
+# Java version
+java_package: openjdk-17-jdk
+
+# Jenkins
+jenkins_http_port: 8080
+jenkins_agent_port: 50000
+
+# Docker
+docker_users:
+  - jenkins

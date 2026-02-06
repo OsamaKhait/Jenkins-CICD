@@ -1,0 +1,44 @@
+#cloud-config
+# Cloud-init configuration for Jenkins Master
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - openjdk-17-jdk
+  - curl
+  - gnupg
+  - git
+  - ufw
+
+# Create jenkins user
+users:
+  - name: jenkins
+    shell: /bin/bash
+    groups: [sudo]
+    sudo: ['ALL=(ALL) NOPASSWD:ALL']
+
+# Security: Configure firewall
+runcmd:
+  # Firewall rules
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow ssh
+  - ufw allow 8080/tcp    # Jenkins UI
+  - ufw allow 50000/tcp   # Agent communication
+  - ufw --force enable
+
+  # Disable root login
+  - sed -i 's/PermitRootLogin yes/PermitRootLogin no/' /etc/ssh/sshd_config
+  - systemctl restart sshd
+
+  # Create marker file for Ansible
+  - touch /tmp/cloud-init-complete
+
+# Write files for security
+write_files:
+  - path: /etc/security/limits.d/jenkins.conf
+    content: |
+      jenkins soft nofile 8192
+      jenkins hard nofile 8192
+    permissions: '0644'

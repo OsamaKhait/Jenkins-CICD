@@ -1,0 +1,14 @@
+[Unit]
+Description=Jenkins Agent
+After=network.target
+
+[Service]
+Type=simple
+User=jenkins
+WorkingDirectory=/var/lib/jenkins/agent
+ExecStart=/usr/bin/java -jar /var/lib/jenkins/agent/agent.jar -url http://{{ hostvars[groups['jenkins_master'][0]]['ansible_host'] }}:{{ jenkins_http_port }} -secret YOUR_SECRET_HERE -name agent-1 -workDir /var/lib/jenkins/agent
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
